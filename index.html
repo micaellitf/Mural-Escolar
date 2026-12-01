@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mural de Convivência · Saúde Mental e Respeito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Mural de Convivência</b><span>2º ano EM · Colégio Estadual Pioneiros</span></div>
+  <nav aria-label="Seções">
+    <a href="#painel">Painel</a><a href="#clima">Clima</a><a href="#combinados">Combinados</a><a href="#mediacao">Mediação</a>
+  </nav>
+  <div class="tools">
+    <button class="btn ghost sm" id="btn-proj">Modo projeção</button>
+    <button class="btn ghost sm" id="btn-csv">Exportar CSV</button>
+    <button class="btn ghost sm" id="btn-json">Backup</button>
+    <label class="btn ghost sm" for="file-json">Restaurar</label>
+    <input type="file" id="file-json" accept=".json" hidden>
+    <button class="btn danger-o sm" id="btn-reset">Reiniciar</button>
+  </div>
+</header>
+
+<main>
+<section class="ruler" aria-label="Meses do ano letivo">
+  <p><span id="ruler-sum">0 medições</span>. A cor do mês é a média do clima registrado.</p>
+  <div id="months" class="months"></div>
+</section>
+
+<section id="painel" class="hero">
+  <article class="plaque" id="plaque" aria-labelledby="plaque-t">
+    <div class="plaque-in">
+      <p class="plaque-top"><span class="pill" id="cipa-status">Aguardando início</span> <span>Placa da CIPA escolar</span></p>
+      <h2 id="plaque-t">Dias sem acidentes de convivência</h2>
+      <div class="digits" id="digits" role="img" aria-live="polite"></div>
+      <p class="plaque-sub">Sem piada pejorativa, exclusão deliberada ou silêncio cúmplice. <b>Respeito é EPI obrigatório.</b></p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="bar-fill"></i></div>
+      <p class="plaque-meta"><span id="goal">Próxima meta: 7 dias</span><span>Recorde <b id="record">0</b></span><span>Acidentes <b id="incs">0</b></span><span id="last">Ainda não iniciado</span></p>
+      <div class="row">
+        <button class="btn light" id="btn-plus">+1 dia sem acidentes</button>
+        <button class="btn plain" data-open="dlg-days">Ajustar contagem</button>
+        <button class="btn red" data-open="dlg-inc">Registrar acidente</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="card thermo">
+    <h2>Termômetro da sala</h2>
+    <div class="thermo-row">
+      <svg viewBox="0 0 70 200" width="64" aria-hidden="true">
+        <rect x="20" y="8" width="26" height="140" rx="13" class="tube"/><circle cx="33" cy="164" r="24" class="tube"/>
+        <rect id="merc" x="26" y="20" width="14" height="140" rx="7"/><circle id="bulb" cx="33" cy="164" r="17"/>
+      </svg>
+      <dl>
+        <dt>Mais recente</dt><dd id="t-last">Sem medições</dd><dd class="muted" id="t-note">Registre o clima de hoje abaixo.</dd>
+        <dt>Média do período</dt><dd id="t-avg">—</dd>
+        <dt>Sentimentos em destaque</dt><dd id="t-top">Nenhum voto ainda.</dd>
+      </dl>
+    </div>
+    <p class="muted">Ver que o cansaço e o desconforto são compartilhados reduz o isolamento e fortalece o cuidado coletivo.</p>
+  </article>
+</section>
+
+<section id="clima" class="block">
+  <h2>Registrar clima e humor da turma</h2>
+  <div class="two">
+    <form class="card" id="f-clima">
+      <fieldset><legend>1. Como está o clima da sala hoje?</legend><div id="levels" class="levels"></div></fieldset>
+      <fieldset><legend>2. Quantos estudantes sentem cada emoção? (anônimo)</legend><div id="emos" class="emos"></div></fieldset>
+      <div class="fields">
+        <label>Mês do registro<select id="t-month"></select></label>
+        <label>Observação (opcional)<input id="t-obs" maxlength="140" placeholder="Ex.: checagem quinzenal após trabalho em grupo"></label>
+      </div>
+      <div class="row"><button class="btn primary" type="submit">Registrar no termômetro</button><button class="btn ghost" type="button" id="emo-clear">Limpar emoções</button></div>
+      <p class="toast" id="toast-clima" hidden role="status"></p>
+    </form>
+    <article class="card">
+      <h3>Mapa de sentimentos</h3>
+      <div id="chart" class="chart"></div>
+      <h3>Histórico <small id="log-n">(0)</small> <small id="log-hint"></small></h3>
+      <div id="log" class="list"></div>
+    </article>
+  </div>
+</section>
+
+<section id="combinados" class="block">
+  <h2>Combinados éticos</h2>
+  <p class="muted">“Até que ponto uma brincadeira deixa de ser engraçada e passa a ferir o colega?”</p>
+  <div class="two">
+    <article class="card line red-l">
+      <h3><span class="sign s-red" aria-hidden="true"></span>Linha vermelha: o que não toleramos</h3>
+      <p class="muted">Falas e atitudes que geram intimidação, ansiedade, retração social e violência psicológica.</p>
+      <ul class="agree" id="red-list"></ul>
+      <form class="add" data-side="red"><input placeholder="Novo limite da turma" aria-label="Novo limite" minlength="6"><button class="btn red">Adicionar limite</button></form>
+      <p class="toast err" hidden role="status"></p>
+    </article>
+    <article class="card line green-l">
+      <h3><span class="sign s-green" aria-hidden="true"></span>Linha verde: compromissos de apoio</h3>
+      <p class="muted">Atitudes que aproximam e validam. Marque cada vez que a turma praticar.</p>
+      <ul class="agree" id="green-list"></ul>
+      <form class="add" data-side="green"><input placeholder="Novo compromisso da turma" aria-label="Novo compromisso" minlength="6"><button class="btn primary">Adicionar compromisso</button></form>
+      <p class="toast" hidden role="status"></p>
+    </article>
+  </div>
+</section>
+
+<section id="mediacao" class="block">
+  <h2>Mediação contínua e Mensagem-Eu</h2>
+  <ol class="steps">
+    <li><b>Identificar</b><span>Perceber provocações disfarçadas de piada, silêncios e exclusão antes que escalem.</span></li>
+    <li><b>Nomear</b><span>Falar da situação com a turma toda, sem apontar culpados, usando a Mensagem-Eu.</span></li>
+    <li><b>Abrir diálogo</b><span>Rir ou calar valida a agressão. Praticar escuta ativa e responsabilidade da plateia.</span></li>
+    <li><b>Pactuar e acompanhar</b><span>Registrar acordos, checar a cada quinze dias e acolher quem se retraiu.</span></li>
+  </ol>
+  <div class="two">
+    <article class="card">
+      <h3>Construtor de Mensagem-Eu</h3>
+      <div class="chips" id="presets"></div>
+      <div class="fields">
+        <label>Quando ocorre… (fato observado)<input id="m-when" placeholder="comentários sobre a limitação de um colega"></label>
+        <label>Eu me sinto…<input id="m-feel" placeholder="desconfortável e preocupado(a)"></label>
+        <label>Porque necessito…<input id="m-need" placeholder="que a sala seja um espaço seguro"></label>
+        <label>E gostaria que…<input id="m-wish" placeholder="respeitássemos a Linha verde"></label>
+      </div>
+      <blockquote id="m-prev" aria-live="polite"></blockquote>
+      <div class="row"><button class="btn primary" id="m-save">Salvar no diário</button><button class="btn ghost" id="m-copy">Copiar frase</button></div>
+      <p class="toast" id="toast-m" hidden role="status"></p>
+    </article>
+    <article class="card">
+      <h3>Diário de mediações e acidentes <small id="med-n">(0)</small></h3>
+      <div id="med" class="list"></div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer>Baseado em “Saúde Mental e Convivência Escolar: Construindo Ambientes de Respeito” e no Portfólio do Grupo de Estudos em Saúde Mental (Prof.ª Micaelli Teodoro Ferreira, Colégio Estadual Pioneiros, SEED-PR), em diálogo com a caixa de ferramentas “Prevenção e Transformação do Discurso de Ódio, Bullying e Cyberbullying”. Os dados ficam salvos apenas neste navegador: use Backup para levar a outro computador.</footer>
+
+<dialog id="dlg-days"><form method="dialog" class="dlg"><h3>Ajustar contagem</h3>
+  <label>Dias sem acidentes agora<input type="number" id="days-in" min="0" max="365"></label>
+  <div class="row"><button class="btn primary" value="ok">Salvar</button><button class="btn ghost" value="x">Cancelar</button></div></form></dialog>
+<dialog id="dlg-inc"><form method="dialog" class="dlg"><h3>Registrar acidente de convivência</h3>
+  <p class="muted">O contador volta a 0 e o recorde é mantido. Descreva o fato sem citar nomes.</p>
+  <label>O que aconteceu<select id="inc-type"><option>Piada pejorativa ou capacitismo</option><option>Exclusão deliberada em grupo</option><option>Plateia cúmplice ou “mimimi”</option><option>Agressão verbal ou cyberbullying</option><option>Outro desconforto na convivência</option></select></label>
+  <label>Resposta pactuada<select id="inc-fix"><option>Roda de escuta ativa e validação do colega</option><option>Mensagem-Eu sem exposição punitiva</option><option>Reorganização de grupos para inclusão</option><option>Novo limite pactuado no mural</option></select></label>
+  <label>Registro pedagógico<input id="inc-note" maxlength="160"></label>
+  <div class="row"><button class="btn red" value="ok">Confirmar e zerar</button><button class="btn ghost" value="x">Cancelar</button></div></form></dialog>
+<dialog id="dlg-reset"><form method="dialog" class="dlg"><h3>Reiniciar o mural?</h3><p class="muted">Apaga medições, mediações, contagem e acordos adicionados. Faça um Backup antes, se precisar.</p>
+  <div class="row"><button class="btn red" value="ok">Reiniciar tudo</button><button class="btn ghost" value="x">Cancelar</button></div></form></dialog>
+<script src="script.js"></script>
+</body>
+</html>
